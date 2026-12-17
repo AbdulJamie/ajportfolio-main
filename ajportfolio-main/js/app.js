@@ -2,8 +2,6 @@ import { db } from "./firebase.js";
 import {
   collection,
   getDocs,
-  query,
-  orderBy,
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
 // DOM Elements
@@ -18,6 +16,15 @@ const modalDescription = document.getElementById("modal-description");
 const modalGallery = document.getElementById("modal-gallery");
 const modalLinks = document.getElementById("modal-links");
 
+// Convert Firestore Timestamp, Date, ISO string, or number into a comparable timestamp
+function toSortableTime(value) {
+  if (!value) return 0;
+  if (typeof value?.toMillis === "function") return value.toMillis();
+  if (typeof value?.seconds === "number") return value.seconds * 1000;
+  const parsed = new Date(value).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 // Fetch and render projects
 async function renderProjects() {
   if (!projectsContainer) {
@@ -27,15 +34,7 @@ async function renderProjects() {
 
   try {
     const projectsRef = collection(db, "projects");
-    let snapshot;
-
-    try {
-      const q = query(projectsRef, orderBy("createdAt", "desc"));
-      snapshot = await getDocs(q);
-    } catch (orderError) {
-      console.warn("Sorting failed, fetching documents directly:", orderError);
-      snapshot = await getDocs(projectsRef);
-    }
+    const snapshot = await getDocs(projectsRef);
 
     if (snapshot.empty) {
       projectsContainer.innerHTML = `
@@ -46,11 +45,15 @@ async function renderProjects() {
       return;
     }
 
+    const projects = [];
+    snapshot.forEach((docSnap) => {
+      projects.push({ id: docSnap.id, ...docSnap.data() });
+    });
+
+    projects.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
     projectsContainer.innerHTML = "";
 
-    snapshot.forEach((doc) => {
-      const data = doc.data();
-
+    projects.forEach((data) => {
       const category = data.category || data.tag || "";
       const title = data.title || data.name || "Untitled Project";
       const description = data.description || data.desc || "";
@@ -62,7 +65,6 @@ async function renderProjects() {
       const card = document.createElement("article");
       card.className = "project-card";
 
-      // Card overview (Images hidden on grid via CSS)
       card.innerHTML = `
         <div class="card-body">
           ${category ? `<div class="category">${escapeHTML(category)}</div>` : ""}
@@ -72,7 +74,6 @@ async function renderProjects() {
         </div>
       `;
 
-      // Click card -> Open enlarged Modal
       card.addEventListener("click", () => {
         openModal({ category, title, description, imageUrl, gallery, liveLink, githubLink });
       });
@@ -95,24 +96,18 @@ async function renderCertifications() {
 
   try {
     const certsRef = collection(db, "certifications");
-    let snapshot;
-
-    try {
-      const q = query(certsRef, orderBy("createdAt", "desc"));
-      snapshot = await getDocs(q);
-    } catch (orderError) {
-      snapshot = await getDocs(certsRef);
-    }
+    const snapshot = await getDocs(certsRef);
 
     const validCerts = [];
     snapshot.forEach((docSnap) => {
       const data = docSnap.data();
-      if (data.title && data.title.trim() !== "") {
-        validCerts.push(data);
+      if (typeof data.title === "string" && data.title.trim() !== "") {
+        validCerts.push({ id: docSnap.id, ...data });
       }
     });
 
-    // Keep section hidden if there are no valid certifications
+    validCerts.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
+
     if (validCerts.length === 0) {
       certsSection.style.display = "none";
       return;
@@ -126,14 +121,25 @@ async function renderCertifications() {
       const issuer = data.issuer || "";
       const year = data.year || "";
       const status = data.status || "Completed";
-      const imageUrl = data.image || "";
-      const url = data.url || "";
+      const imageUrl = (data.image || data.imageUrl || "").trim();
+      const url = (data.url || "").trim();
 
       const metaText = [issuer, year].filter(Boolean).join(" · ");
-      const statusClass = status === "Verified" ? "tag highlight" : "tag";
+      const statusClass = status.toLowerCase() === "verified" ? "tag highlight" : "tag";
 
       const card = document.createElement("div");
       card.className = "skill-category-card";
+
+      const thumbHTML = imageUrl
+        ? `
+          <div class="cert-card-thumb" style="margin-bottom: 12px; border-radius: 8px; overflow: hidden;">
+            <img src="${escapeHTML(imageUrl)}"
+                 alt="${escapeHTML(title)}"
+                 style="width: 100%; height: 160px; object-fit: cover; display: block; cursor: pointer;"
+                 onerror="this.closest('.cert-card-thumb').style.display='none';" />
+          </div>
+        `
+        : "";
 
       const credentialLinkHTML = url
         ? `<a href="${escapeHTML(url)}" class="tag" target="_blank" rel="noopener noreferrer">View Credential &rarr;</a>`
@@ -144,6 +150,7 @@ async function renderCertifications() {
         : "";
 
       card.innerHTML = `
+        ${thumbHTML}
         <h3>${escapeHTML(title)}</h3>
         ${metaText ? `<p class="cert-meta">${escapeHTML(metaText)}</p>` : ""}
         <div class="skill-tags" style="margin-top: 12px;">
@@ -153,19 +160,26 @@ async function renderCertifications() {
         </div>
       `;
 
+      const openCertModal = () => {
+        openModal({
+          category: "Certification",
+          title,
+          description: metaText,
+          imageUrl,
+          gallery: [],
+          liveLink: url,
+          githubLink: "",
+        });
+      };
+
+      const thumbImg = card.querySelector(".cert-card-thumb img");
+      if (thumbImg && imageUrl) {
+        thumbImg.addEventListener("click", openCertModal);
+      }
+
       const previewBtn = card.querySelector(".cert-preview-btn");
       if (previewBtn && imageUrl) {
-        previewBtn.addEventListener("click", () => {
-          openModal({
-            category: "Certification",
-            title,
-            description: metaText,
-            imageUrl,
-            gallery: [],
-            liveLink: url,
-            githubLink: "",
-          });
-        });
+        previewBtn.addEventListener("click", openCertModal);
       }
 
       certsContainer.appendChild(card);
@@ -184,34 +198,32 @@ function openModal(project) {
   if (modalTitle) modalTitle.textContent = project.title || "Untitled";
   if (modalDescription) modalDescription.textContent = project.description || "";
 
-  // Combine cover image and additional gallery images into one unified array
   const allImages = [];
   if (project.imageUrl && project.imageUrl.trim() !== "") {
     allImages.push(project.imageUrl.trim());
   }
   if (Array.isArray(project.gallery)) {
-    project.gallery.forEach((url) => {
+    project.gallery.forEach((imgSrc) => {
       if (
-        url &&
-        typeof url === "string" &&
-        url.trim() !== "" &&
-        !allImages.includes(url.trim())
+        imgSrc &&
+        typeof imgSrc === "string" &&
+        imgSrc.trim() !== "" &&
+        !allImages.includes(imgSrc.trim())
       ) {
-        allImages.push(url.trim());
+        allImages.push(imgSrc.trim());
       }
     });
   }
 
-  // Handle Multi-Image Gallery Rendering
   if (modalGallery) {
     if (allImages.length > 0) {
       modalGallery.innerHTML = allImages
         .map(
           (src) => `
           <div class="modal-image-wrapper">
-            <img src="${escapeHTML(src)}" 
-                 alt="${escapeHTML(project.title)}" 
-                 onerror="this.src='images/placeholder.png';" />
+            <img src="${escapeHTML(src)}"
+                 alt="${escapeHTML(project.title)}"
+                 onerror="this.closest('.modal-image-wrapper').style.display='none';" />
           </div>
         `
         )
@@ -221,7 +233,6 @@ function openModal(project) {
     }
   }
 
-  // Handle Links Display
   if (modalLinks) {
     let linksHTML = "";
     if (project.liveLink) {
@@ -235,7 +246,6 @@ function openModal(project) {
     modalLinks.style.display = linksHTML ? "flex" : "none";
   }
 
-  // Show Modal & lock background scrolling
   modal.classList.add("active");
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
@@ -249,13 +259,11 @@ function closeModal() {
   document.body.style.overflow = "";
 }
 
-// Modal Event Listeners
 if (modalCloseBtn) {
   modalCloseBtn.addEventListener("click", closeModal);
 }
 
 if (modal) {
-  // Close when clicking outside the modal box
   modal.addEventListener("click", (e) => {
     if (e.target === modal) {
       closeModal();
@@ -263,14 +271,12 @@ if (modal) {
   });
 }
 
-// Close when pressing the 'Escape' key
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && modal?.classList.contains("active")) {
     closeModal();
   }
 });
 
-// Helper to escape HTML characters
 function escapeHTML(str) {
   return String(str || "")
     .replaceAll("&", "&amp;")

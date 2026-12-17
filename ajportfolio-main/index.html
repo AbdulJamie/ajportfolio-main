@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AJ Abdllh — Portfolio</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <nav>
+        <a href="#" class="brand">Aj Abdllh</a>
+        <ul class="nav-links">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#certifications">Certifications</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="status-badge">
+        <span class="status-dot"></span> Open for freelance & small builds
+      </div>
+      <h1>I build web apps, tinker with hardware, and configure networks.</h1>
+      <p>A collection of things I've built, fixed, and deployed—from full-stack web projects to MikroTik setups and ESP32 modules.</p>
+    </section>
+
+    <section id="work">
+      <div class="section-title">
+        <h2>Selected Work</h2>
+      </div>
+
+      <div id="projects-container" class="projects-grid">
+        <div class="loading-state">
+          <p>Loading projects...</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="section-title">
+        <h2>What I Work With</h2>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-category-card">
+          <h3>Development</h3>
+          <div class="skill-tags">
+            <span class="tag highlight">HTML5</span>
+            <span class="tag highlight">CSS3</span>
+            <span class="tag highlight">JavaScript</span>
+            <span class="tag highlight">C++</span>
+            <span class="tag legacy">Roblox Dev (2019)</span>
+            <span class="tag">3D Modeling</span>
+          </div>
+        </div>
+
+        <div class="skill-category-card">
+          <h3>Systems & Hardware</h3>
+          <div class="skill-tags">
+            <span class="tag highlight">MikroTik Config</span>
+            <span class="tag">ESP32</span>
+            <span class="tag">PC & Network Troubleshooting</span>
+            <span class="tag">OS Setup</span>
+          </div>
+        </div>
+
+        <div class="skill-category-card">
+          <h3>Security & Recon</h3>
+          <div class="skill-tags">
+            <span class="tag">Nmap</span>
+            <span class="tag">OSINT</span>
+            <span class="tag">Network Auditing</span>
+            <span class="tag learning">Reverse Engineering (Learning)</span>
+          </div>
+        </div>
+
+        <div class="skill-category-card">
+          <h3>AI & Automation</h3>
+          <div class="skill-tags">
+            <span class="tag highlight">Prompt Engineering</span>
+            <span class="tag learning">Workflow Automation (Learning)</span>
+            <span class="tag">Technical Research</span>
+          </div>
+        </div>
+
+        <div class="skill-category-card">
+          <h3>Design</h3>
+          <div class="skill-tags">
+            <span class="tag">UI / UX</span>
+            <span class="tag">Graphic Design</span>
+            <span class="tag">Branding</span>
+          </div>
+        </div>
+
+        <div class="skill-category-card">
+          <h3>Approach</h3>
+          <div class="skill-tags">
+            <span class="tag">Debugging & Root-Cause Fixes</span>
+            <span class="tag">Fast Learner</span>
+            <span class="tag">Clear Communication</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="certifications" style="display: none;">
+      <div class="section-title">
+        <h2>Certifications</h2>
+      </div>
+
+      <div id="certs-container" class="skills-grid"></div>
+    </section>
+  </main>
+
+  <!-- Project Modal -->
+  <div id="project-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <span id="modal-category" class="modal-category-badge"></span>
+        <div class="mac-buttons">
+          <span class="mac-btn minimize"></span>
+          <span class="mac-btn expand"></span>
+          <button id="modal-close" class="mac-btn close" title="Close Window"></button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h2 id="modal-title"></h2>
+        <div id="modal-gallery" class="modal-gallery-grid"></div>
+        <p id="modal-description"></p>
+        <div id="modal-links" class="modal-links"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-content">
+      <p>&copy; 2026 AJ Abdllh.</p>
+      <p><a href="admin.html">Admin</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

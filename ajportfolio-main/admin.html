@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/admin.css" />
+    <style>
+      .hidden {
+        display: none !important;
+      }
+      .login-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-color: #0a0c10;
+        color: #f0f2f5;
+      }
+      .login-card {
+        background: #12151c;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      }
+      .error-msg {
+        color: #ef4444;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .tab-group {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .tab-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: inherit;
+        padding: 0.4rem 0.85rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-family: inherit;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .tab-btn.active {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="login-container">
+      <div class="login-card">
+        <h1>Admin Access</h1>
+        <p
+          style="
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+          "
+        >
+          Sign in to manage your portfolio content.
+        </p>
+
+        <p id="error-msg" class="error-msg"></p>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Admin Email</label>
+            <input type="email" id="login-email" required placeholder="" />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              required
+              placeholder=""
+            />
+          </div>
+
+          <div class="form-actions">
+            <a href="index.html" class="btn btn-secondary">
+              &larr; Back
+            </a>
+            <button type="submit" class="btn btn-primary">
+              Log In
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div id="dashboard-view" class="dashboard-container hidden">
+      <header class="admin-header">
+        <h2>Portfolio Manager</h2>
+        <div class="header-actions">
+          <div class="tab-group" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="projects">Projects</button>
+            <button type="button" class="tab-btn" data-tab="certifications">Certifications</button>
+          </div>
+          <button id="logout-btn" class="btn-sm delete">Log Out</button>
+        </div>
+      </header>
+
+      <!-- PROJECTS TAB -->
+      <main id="tab-projects" class="admin-main">
+        <section class="form-section">
+          <h3 id="form-heading">Add New Project</h3>
+          <form id="project-form">
+            <input type="hidden" id="project-id" />
+
+            <div class="form-group">
+              <label for="title">Project Title</label>
+              <input type="text" id="title" required />
+            </div>
+
+            <div class="form-group">
+              <label for="category">Category</label>
+              <input
+                type="text"
+                id="category"
+                placeholder="Web App, Design, etc."
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea id="description" rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="image">Main Cover Image Path / URL</label>
+              <input
+                type="text"
+                id="image"
+                placeholder="images/moonlink.png or https://..."
+              />
+            </div>
+            <div class="form-group">
+              <label for="gallery"
+                >Additional Image Paths (Comma Separated)</label
+              >
+              <textarea
+                id="gallery"
+                rows="2"
+                placeholder="images/image1.png, images/image2.png"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="website">Live Link</label>
+              <input type="url" id="website" />
+            </div>
+
+            <div class="form-group">
+              <label for="github">GitHub Repo</label>
+              <input type="url" id="github" />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn-primary">
+                Add Project
+              </button>
+              <button
+                type="button"
+                id="cancel-btn"
+                class="btn-secondary"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="list-section">
+          <h3>Existing Projects</h3>
+          <div id="admin-projects-list"></div>
+        </section>
+      </main>
+
+      <!-- CERTIFICATIONS TAB -->
+      <main id="tab-certifications" class="admin-main hidden">
+        <section class="form-section">
+          <h3 id="cert-form-heading">Add New Certification</h3>
+          <form id="cert-form">
+            <input type="hidden" id="cert-id" />
+
+            <div class="form-group">
+              <label for="cert-title">Certification Title</label>
+              <input type="text" id="cert-title" required placeholder="e.g., CCNA, C++ Essentials" />
+            </div>
+
+            <div class="form-group">
+              <label for="cert-issuer">Issuing Organization</label>
+              <input
+                type="text"
+                id="cert-issuer"
+                required
+                placeholder="e.g., Cisco, Coursera, TESDA"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cert-year">Year Issued</label>
+              <input
+                type="text"
+                id="cert-year"
+                placeholder="2026"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cert-image">Certificate Image Path / URL (Optional)</label>
+              <input
+                type="text"
+                id="cert-image"
+                placeholder="images/cert-name.png or https://..."
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cert-status">Status</label>
+              <select id="cert-status">
+                <option value="Verified">Verified</option>
+                <option value="Completed">Completed</option>
+                <option value="In Progress">In Progress</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cert-url">Credential Link (Optional)</label>
+              <input
+                type="url"
+                id="cert-url"
+                placeholder="https://..."
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="cert-submit-btn" class="btn-primary">
+                Add Certification
+              </button>
+              <button
+                type="button"
+                id="cert-cancel-btn"
+                class="btn-secondary"
+                style="display: none"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="list-section">
+          <h3>Existing Certifications</h3>
+          <div id="admin-certs-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Lightweight tab switching -->
+    <script>
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabProjects = document.getElementById("tab-projects");
+      const tabCerts = document.getElementById("tab-certifications");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const isProjects = btn.dataset.tab === "projects";
+          tabProjects.classList.toggle("hidden", !isProjects);
+          tabCerts.classList.toggle("hidden", isProjects);
+        });
+      });
+    </script>
+
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>
